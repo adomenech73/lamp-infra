@@ -1,0 +1,56 @@
+variable "environment" {
+  description = "Environment name"
+  type        = string
+}
+
+variable "kms_key_id" {
+  description = "KMS key ID for encryption"
+  type        = string
+}
+
+variable "common_tags" {
+  description = "Common tags for all resources"
+  type        = map(string)
+}
+
+variable "enable_versioning" {
+  description = "Enable S3 bucket versioning"
+  type        = bool
+  default     = true
+}
+
+variable "bucket_name_prefix" {
+  description = "S3 bucket name prefix"
+  type        = string
+  default     = "lamp-documents"
+}
+
+variable "force_destroy" {
+  description = "Force destroy bucket even if not empty"
+  type        = bool
+  default     = false
+}
+
+variable "transition_to_ia_days" {
+  description = "Number of days before transitioning to IA"
+  type        = number
+  default     = 30
+}
+
+variable "transition_to_glacier_days" {
+  description = "Number of days before transitioning to Glacier"
+  type        = number
+  default     = 90
+}
+
+variable "noncurrent_version_expiration_days" {
+  description = "Number of days before noncurrent versions expire"
+  type        = number
+  default     = 180
+}
+
+variable "block_public_access" {
+  description = "Block public access to S3 bucket"
+  type        = bool
+  default     = true
+}
