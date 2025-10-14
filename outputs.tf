@@ -40,6 +40,16 @@ output "private_subnet_ids" {
   value       = module.networking.private_subnet_ids
 }
 
+output "vpc_cidr_block" {
+  description = "VPC CIDR block"
+  value       = module.networking.vpc_cidr_block
+}
+
+output "availability_zones" {
+  description = "List of availability zones used"
+  value       = module.networking.availability_zones
+}
+
 # Security Outputs
 output "kms_key_id" {
   description = "KMS Key ID for encryption"
@@ -50,6 +60,26 @@ output "kms_key_id" {
 output "kms_key_arn" {
   description = "KMS Key ARN for encryption"
   value       = module.security.kms_key_arn
+}
+
+output "kms_alias_name" {
+  description = "KMS Key Alias Name"
+  value       = module.security.kms_alias_name
+}
+
+output "alb_security_group_id" {
+  description = "ALB Security Group ID"
+  value       = module.security.alb_security_group_id
+}
+
+output "web_security_group_id" {
+  description = "Web Security Group ID"
+  value       = module.security.web_security_group_id
+}
+
+output "db_security_group_id" {
+  description = "Database Security Group ID"
+  value       = module.security.db_security_group_id
 }
 
 # Database Outputs
@@ -69,6 +99,32 @@ output "db_port" {
   value       = module.database.db_port
 }
 
+output "db_name" {
+  description = "Database name"
+  value       = module.database.db_name
+}
+
+output "db_username" {
+  description = "Database master username"
+  value       = module.database.db_username
+  sensitive   = true
+}
+
+output "db_cluster_identifier" {
+  description = "RDS cluster identifier"
+  value       = module.database.db_cluster_identifier
+}
+
+output "db_instance_ids" {
+  description = "List of RDS instance IDs"
+  value       = module.database.db_instance_ids
+}
+
+output "db_subnet_group_name" {
+  description = "Database subnet group name"
+  value       = module.database.db_subnet_group_name
+}
+
 # Compute Outputs
 output "alb_dns_name" {
   description = "ALB DNS name"
@@ -80,14 +136,39 @@ output "alb_zone_id" {
   value       = module.compute.alb_zone_id
 }
 
+output "alb_arn" {
+  description = "ALB ARN"
+  value       = module.compute.alb_arn
+}
+
+output "target_group_arn" {
+  description = "Target group ARN"
+  value       = module.compute.target_group_arn
+}
+
 output "asg_name" {
   description = "Auto Scaling Group name"
   value       = module.compute.asg_name
 }
 
+output "asg_arn" {
+  description = "Auto Scaling Group ARN"
+  value       = module.compute.asg_arn
+}
+
 output "launch_template_id" {
   description = "Launch Template ID"
   value       = module.compute.launch_template_id
+}
+
+output "launch_template_arn" {
+  description = "Launch Template ARN"
+  value       = module.compute.launch_template_arn
+}
+
+output "launch_template_latest_version" {
+  description = "Launch Template latest version"
+  value       = module.compute.launch_template_latest_version
 }
 
 # Storage Outputs
@@ -104,6 +185,21 @@ output "s3_bucket_arn" {
 output "s3_bucket_domain_name" {
   description = "S3 bucket domain name"
   value       = module.storage.bucket_domain_name
+}
+
+output "s3_bucket_regional_domain_name" {
+  description = "S3 bucket regional domain name"
+  value       = module.storage.bucket_regional_domain_name
+}
+
+output "s3_bucket_id" {
+  description = "S3 bucket ID"
+  value       = module.storage.bucket_id
+}
+
+output "versioning_status" {
+  description = "S3 bucket versioning status"
+  value       = module.storage.versioning_status
 }
 
 # Combined Outputs

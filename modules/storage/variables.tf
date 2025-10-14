@@ -54,3 +54,27 @@ variable "block_public_access" {
   type        = bool
   default     = true
 }
+
+variable "ignore_public_acls" {
+  description = "Ignore public ACLs"
+  type        = bool
+  default     = true
+}
+
+variable "block_public_policy" {
+  description = "Block public policies"
+  type        = bool
+  default     = true
+}
+
+variable "restrict_public_buckets" {
+  description = "Restrict public buckets"
+  type        = bool
+  default     = true
+}
+
+variable "object_ownership" {
+  description = "S3 object ownership"
+  type        = string
+  default     = "BucketOwnerEnforced"
+}

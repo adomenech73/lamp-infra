@@ -31,7 +31,7 @@ variable "backup_retention_days" {
 variable "backup_schedule" {
   description = "Backup schedule in cron format"
   type        = string
-  default     = "cron(0 2 * * ? *)" # Daily at 2 AM
+  default     = "cron(0 2 * * ? *)"
 }
 
 variable "enable_continuous_backup" {
@@ -64,4 +64,24 @@ variable "force_vault_destroy" {
   description = "Force destroy backup vault even if it contains recovery points"
   type        = bool
   default     = false
+}
+
+variable "backup_resources" {
+  description = "List of resource ARNs to backup"
+  type        = list(string)
+  default = [
+    "arn:aws:ec2:*:*:instance/*",
+    "arn:aws:rds:*:*:cluster:*",
+    "arn:aws:rds:*:*:db:*",
+    "arn:aws:s3:::*-lamp-documents-*",
+    "arn:aws:efs:*:*:file-system/*"
+  ]
+}
+
+variable "selection_tags" {
+  description = "Tags for backup selection"
+  type        = map(string)
+  default = {
+    Backup = "true"
+  }
 }

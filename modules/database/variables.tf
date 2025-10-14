@@ -88,3 +88,27 @@ variable "skip_final_snapshot" {
   type        = bool
   default     = true
 }
+
+variable "engine_version" {
+  description = "Aurora MySQL engine version"
+  type        = string
+  default     = "5.7.mysql_aurora.2.07.2"
+}
+
+variable "auto_minor_version_upgrade" {
+  description = "Enable auto minor version upgrade"
+  type        = bool
+  default     = true
+}
+
+variable "apply_immediately" {
+  description = "Apply changes immediately"
+  type        = bool
+  default     = true
+}
+
+variable "db_subnet_group_name" {
+  description = "Database subnet group name"
+  type        = string
+  default     = ""
+}

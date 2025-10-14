@@ -1,5 +1,3 @@
-# main.tf - Updated version
-
 terraform {
   required_version = ">= 1.0"
 
@@ -40,7 +38,6 @@ resource "random_password" "db_password" {
   special = false
 }
 
-# Local variables for common configuration
 locals {
   common_tags = merge({
     Project     = "lamp-stack"
@@ -48,11 +45,9 @@ locals {
     ManagedBy   = "terraform"
   }, var.additional_tags)
 
-  # Use provided password or generate random one
   db_password_final = var.db_password != "" ? var.db_password : random_password.db_password[0].result
 }
 
-# Module calls in correct order to avoid circular dependencies
 module "networking" {
   source = "./modules/networking"
 
@@ -62,7 +57,6 @@ module "networking" {
   enable_nat_gateway  = true
   single_nat_gateway  = var.environment == "prod" ? false : true
   enable_vpn_endpoint = var.enable_vpn
-  vpn_cidr            = var.vpn_cidr
   common_tags         = local.common_tags
 }
 
@@ -73,7 +67,6 @@ module "security" {
   vpc_id                  = module.networking.vpc_id
   common_tags             = local.common_tags
   enable_https            = var.enable_https
-  certificate_arn         = var.certificate_arn
   allowed_ssh_cidr_blocks = [var.vpc_cidr]
 }
 
@@ -87,7 +80,6 @@ module "database" {
   kms_key_id           = module.security.kms_key_id
   common_tags          = local.common_tags
 
-  # Database configuration
   db_name                 = var.db_name
   db_username             = var.db_username
   db_password             = local.db_password_final
@@ -118,33 +110,19 @@ module "compute" {
   alb_security_group_id = module.security.alb_security_group_id
   common_tags           = local.common_tags
 
-  # Compute configuration
-  instance_count = var.instance_count
-  instance_type  = var.instance_type
-  key_name       = var.key_name
-  php_version    = var.php_version
+  instance_count  = var.instance_count
+  instance_type   = var.instance_type
+  key_name        = var.key_name
+  php_version     = var.php_version
+  enable_https    = var.enable_https
+  certificate_arn = var.certificate_arn
 
-  # Database connection info (now available after database module)
   db_endpoint = module.database.db_endpoint
   db_name     = var.db_name
   db_username = var.db_username
   db_password = local.db_password_final
 
-  # Auto Scaling configuration
   min_size         = var.environment == "prod" ? 2 : 1
   max_size         = var.environment == "prod" ? 6 : 3
   desired_capacity = var.instance_count
-}
-
-module "backup" {
-  source = "./modules/backup"
-
-  environment              = var.environment
-  kms_key_arn              = module.security.kms_key_arn
-  region                   = var.aws_region
-  common_tags              = local.common_tags
-  backup_retention_days    = var.backup_retention_days
-  enable_continuous_backup = var.enable_continuous_backup
-  cold_storage_after_days  = var.environment == "prod" ? 90 : 30
-  delete_after_days        = var.environment == "prod" ? 365 : 30
 }

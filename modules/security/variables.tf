@@ -47,20 +47,20 @@ variable "certificate_arn" {
   default     = ""
 }
 
-variable "enable_https" {
-  description = "Enable HTTPS on ALB"
-  type        = bool
-  default     = false
-}
-
-variable "certificate_arn" {
-  description = "ACM certificate ARN for HTTPS"
-  type        = string
-  default     = ""
-}
-
-variable "allowed_ssh_cidr_blocks" {
-  description = "List of CIDR blocks allowed for SSH access"
+variable "http_ingress_cidr_blocks" {
+  description = "CIDR blocks allowed for HTTP access to ALB"
   type        = list(string)
-  default     = ["10.0.0.0/16"]
+  default     = ["0.0.0.0/0"]
+}
+
+variable "https_ingress_cidr_blocks" {
+  description = "CIDR blocks allowed for HTTPS access to ALB"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
+
+variable "egress_cidr_blocks" {
+  description = "CIDR blocks allowed for outbound traffic"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
 }

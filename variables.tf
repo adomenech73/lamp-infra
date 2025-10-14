@@ -125,16 +125,6 @@ variable "enable_s3_versioning" {
   default     = true
 }
 
-variable "backup_retention_days" {
-  description = "Number of days to retain backups"
-  type        = number
-  default     = 7
-  validation {
-    condition     = var.backup_retention_days >= 1 && var.backup_retention_days <= 35
-    error_message = "Backup retention days must be between 1 and 35."
-  }
-}
-
 # Development Configuration
 variable "use_localstack" {
   description = "Whether to use LocalStack for local development"
@@ -170,26 +160,6 @@ variable "enable_https" {
 
 variable "certificate_arn" {
   description = "ACM certificate ARN for HTTPS"
-  type        = string
-  default     = ""
-}
-
-# VPN Configuration
-variable "enable_vpn" {
-  description = "Enable VPN access for management"
-  type        = bool
-  default     = false
-}
-
-variable "vpn_cidr" {
-  description = "CIDR block for VPN access"
-  type        = string
-  default     = "10.0.0.0/16"
-}
-
-# SSH Key Configuration
-variable "key_name" {
-  description = "SSH key pair name for EC2 instances"
   type        = string
   default     = ""
 }

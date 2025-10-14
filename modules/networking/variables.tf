@@ -42,3 +42,21 @@ variable "vpn_cidr" {
   type        = string
   default     = "10.0.0.0/16"
 }
+
+variable "enable_dns_hostnames" {
+  description = "Enable DNS hostnames in VPC"
+  type        = bool
+  default     = true
+}
+
+variable "enable_dns_support" {
+  description = "Enable DNS support in VPC"
+  type        = bool
+  default     = true
+}
+
+variable "map_public_ip_on_launch" {
+  description = "Map public IP on launch for public subnets"
+  type        = bool
+  default     = true
+}

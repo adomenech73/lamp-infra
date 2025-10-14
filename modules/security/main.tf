@@ -1,97 +1,126 @@
-# KMS Key for encryption
-resource "aws_kms_key" "main" {
-  description             = "KMS key for ${var.environment} LAMP stack"
-  deletion_window_in_days = 7
-  enable_key_rotation     = true
+# KMS Key
+module "kms" {
+  source  = "terraform-aws-modules/kms/aws"
+  version = "~> 2.0"
+
+  description = "KMS key for ${var.environment} LAMP stack"
+  key_usage   = "ENCRYPT_DECRYPT"
+
+  # Policy
+  key_administrators = []
+  key_users          = []
+
+  # Aliases
+  aliases = ["${var.environment}-lamp-key"]
 
   tags = var.common_tags
 }
 
-resource "aws_kms_alias" "main" {
-  name          = "alias/${var.environment}-lamp-key"
-  target_key_id = aws_kms_key.main.key_id
-}
+# Security Groups using VPC module security group
+module "security_groups" {
+  source  = "terraform-aws-modules/security-group/aws"
+  version = "~> 5.0"
 
-# ALB Security Group with conditional HTTPS
-resource "aws_security_group" "alb" {
-  name_prefix = "${var.environment}-alb-"
-  vpc_id      = var.vpc_id
+  name   = "${var.environment}-lamp"
+  vpc_id = var.vpc_id
 
-  ingress {
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  tags = var.common_tags
 
-  # Conditionally allow HTTPS
-  dynamic "ingress" {
-    for_each = var.enable_https ? [1] : []
-    content {
-      from_port   = 443
-      to_port     = 443
+  # ALB Security Group
+  ingress_with_cidr_blocks = [
+    {
+      from_port   = 80
+      to_port     = 80
       protocol    = "tcp"
-      cidr_blocks = ["0.0.0.0/0"]
+      description = "HTTP"
+      cidr_blocks = "0.0.0.0/0"
+    },
+    {
+      rule        = var.enable_https ? "https-443-tcp" : null
+      cidr_blocks = var.enable_https ? "0.0.0.0/0" : null
+      description = var.enable_https ? "HTTPS" : null
     }
-  }
+  ]
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = merge(var.common_tags, {
-    Name = "${var.environment}-alb-sg"
-  })
+  egress_with_cidr_blocks = [
+    {
+      from_port   = 0
+      to_port     = 0
+      protocol    = "-1"
+      description = "All outbound"
+      cidr_blocks = "0.0.0.0/0"
+    }
+  ]
 }
 
-# Optional: Create HTTPS listener in compute module if needed
-# This would be added to modules/compute/main.tf
+# Web Security Group
+module "web_security_group" {
+  source  = "terraform-aws-modules/security-group/aws"
+  version = "~> 5.0"
 
-resource "aws_security_group" "web" {
-  name_prefix = "${var.environment}-web-"
-  vpc_id      = var.vpc_id
+  name   = "${var.environment}-web"
+  vpc_id = var.vpc_id
 
-  ingress {
-    from_port       = 80
-    to_port         = 80
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]
-  }
+  tags = var.common_tags
 
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["10.0.0.0/16"] # VPN access
-  }
+  ingress_with_source_security_group_id = [
+    {
+      from_port                = 80
+      to_port                  = 80
+      protocol                 = "tcp"
+      description              = "HTTP from ALB"
+      source_security_group_id = module.security_groups.security_group_id
+    }
+  ]
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  ingress_with_cidr_blocks = [
+    {
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      description = "SSH"
+      cidr_blocks = join(",", var.allowed_ssh_cidr_blocks)
+    }
+  ]
 
-  tags = merge(var.common_tags, {
-    Name = "${var.environment}-web-sg"
-  })
+  egress_with_cidr_blocks = [
+    {
+      from_port   = 0
+      to_port     = 0
+      protocol    = "-1"
+      description = "All outbound"
+      cidr_blocks = "0.0.0.0/0"
+    }
+  ]
 }
 
-resource "aws_security_group" "db" {
-  name_prefix = "${var.environment}-db-"
-  vpc_id      = var.vpc_id
+# Database Security Group
+module "db_security_group" {
+  source  = "terraform-aws-modules/security-group/aws"
+  version = "~> 5.0"
 
-  ingress {
-    from_port       = 3306
-    to_port         = 3306
-    protocol        = "tcp"
-    security_groups = [aws_security_group.web.id]
-  }
+  name   = "${var.environment}-db"
+  vpc_id = var.vpc_id
 
-  tags = merge(var.common_tags, {
-    Name = "${var.environment}-db-sg"
-  })
+  tags = var.common_tags
+
+  ingress_with_source_security_group_id = [
+    {
+      from_port                = 3306
+      to_port                  = 3306
+      protocol                 = "tcp"
+      description              = "MySQL from web servers"
+      source_security_group_id = module.web_security_group.security_group_id
+    }
+  ]
+
+  egress_with_cidr_blocks = [
+    {
+      from_port   = 0
+      to_port     = 0
+      protocol    = "-1"
+      description = "All outbound"
+      cidr_blocks = "0.0.0.0/0"
+    }
+  ]
 }

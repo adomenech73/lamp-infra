@@ -54,7 +54,7 @@ variable "key_name" {
 variable "db_endpoint" {
   description = "Database endpoint"
   type        = string
-  default     = "" # Make optional, can be set later
+  default     = ""
 }
 
 variable "db_name" {
@@ -80,7 +80,7 @@ variable "db_password" {
 variable "php_version" {
   description = "PHP version to install"
   type        = string
-  default     = "7.4"
+  default     = "8.1"
 }
 
 variable "min_size" {
@@ -107,12 +107,6 @@ variable "health_check_grace_period" {
   default     = 300
 }
 
-variable "alb_internal" {
-  description = "Whether the ALB is internal"
-  type        = bool
-  default     = false
-}
-
 variable "enable_https" {
   description = "Enable HTTPS on ALB"
   type        = bool
@@ -123,4 +117,34 @@ variable "certificate_arn" {
   description = "ACM certificate ARN for HTTPS"
   type        = string
   default     = ""
+}
+
+variable "health_check_path" {
+  description = "Health check path for target group"
+  type        = string
+  default     = "/"
+}
+
+variable "health_check_interval" {
+  description = "Health check interval in seconds"
+  type        = number
+  default     = 30
+}
+
+variable "health_check_timeout" {
+  description = "Health check timeout in seconds"
+  type        = number
+  default     = 5
+}
+
+variable "health_check_healthy_threshold" {
+  description = "Health check healthy threshold"
+  type        = number
+  default     = 2
+}
+
+variable "health_check_unhealthy_threshold" {
+  description = "Health check unhealthy threshold"
+  type        = number
+  default     = 2
 }
