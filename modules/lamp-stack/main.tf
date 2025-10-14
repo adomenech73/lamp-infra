@@ -1,35 +1,4 @@
-terraform {
-  required_version = ">= 1.0"
-
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
-    random = {
-      source  = "hashicorp/random"
-      version = "~> 3.0"
-    }
-  }
-}
-
-provider "aws" {
-  region = var.aws_region
-
-  # For LocalStack development
-  endpoints {
-    s3       = var.use_localstack ? "http://localhost:4566" : null
-    dynamodb = var.use_localstack ? "http://localhost:4566" : null
-    kms      = var.use_localstack ? "http://localhost:4566" : null
-    ec2      = var.use_localstack ? "http://localhost:4566" : null
-    rds      = var.use_localstack ? "http://localhost:4566" : null
-    elbv2    = var.use_localstack ? "http://localhost:4566" : null
-  }
-
-  skip_credentials_validation = var.use_localstack
-  skip_metadata_api_check     = var.use_localstack
-  skip_requesting_account_id  = var.use_localstack
-}
+# modules/lamp-stack/main.tf - Root module combining all components
 
 # Generate random password if not provided
 resource "random_password" "db_password" {
@@ -39,68 +8,63 @@ resource "random_password" "db_password" {
 }
 
 locals {
-  common_tags = merge({
-    Project     = "lamp-stack"
-    Environment = var.environment
-    ManagedBy   = "terraform"
-  }, var.additional_tags)
-
   db_password_final = var.db_password != "" ? var.db_password : random_password.db_password[0].result
 }
 
 module "networking" {
-  source = "./modules/networking"
+  source = "../networking"
 
   environment         = var.environment
   vpc_cidr            = var.vpc_cidr
   availability_zones  = var.availability_zones
-  enable_nat_gateway  = true
-  single_nat_gateway  = var.environment == "prod" ? false : true
-  enable_vpn_endpoint = var.enable_vpn
-  common_tags         = local.common_tags
+  enable_nat_gateway  = var.enable_nat_gateway
+  single_nat_gateway  = var.single_nat_gateway
+  enable_vpn_endpoint = var.enable_vpn_endpoint
+  common_tags         = var.common_tags
 }
 
 module "security" {
-  source = "./modules/security"
+  source = "../security"
 
   environment             = var.environment
   vpc_id                  = module.networking.vpc_id
-  common_tags             = local.common_tags
+  common_tags             = var.common_tags
   enable_https            = var.enable_https
-  allowed_ssh_cidr_blocks = [var.vpc_cidr]
+  allowed_ssh_cidr_blocks = var.allowed_ssh_cidr_blocks
+  enable_key_rotation     = var.enable_key_rotation
 }
 
 module "database" {
-  source = "./modules/database"
+  source = "../database"
 
   environment          = var.environment
   vpc_id               = module.networking.vpc_id
   private_subnet_ids   = module.networking.private_subnet_ids
   db_security_group_id = module.security.db_security_group_id
   kms_key_id           = module.security.kms_key_id
-  common_tags          = local.common_tags
+  common_tags          = var.common_tags
 
   db_name                 = var.db_name
   db_username             = var.db_username
   db_password             = local.db_password_final
   db_instance_class       = var.db_instance_class
   multi_az                = var.multi_az
-  backup_retention_period = var.backup_retention_days
-  deletion_protection     = var.environment == "prod"
-  skip_final_snapshot     = var.environment != "prod"
+  backup_retention_period = var.backup_retention_period
+  deletion_protection     = var.deletion_protection
+  skip_final_snapshot     = var.skip_final_snapshot
 }
 
 module "storage" {
-  source = "./modules/storage"
+  source = "../storage"
 
   environment       = var.environment
   kms_key_id        = module.security.kms_key_id
-  common_tags       = local.common_tags
+  common_tags       = var.common_tags
   enable_versioning = var.enable_s3_versioning
 }
 
 module "compute" {
-  source = "./modules/compute"
+  source = "../compute"
 
   environment           = var.environment
   vpc_id                = module.networking.vpc_id
@@ -108,7 +72,7 @@ module "compute" {
   private_subnet_ids    = module.networking.private_subnet_ids
   web_security_group_id = module.security.web_security_group_id
   alb_security_group_id = module.security.alb_security_group_id
-  common_tags           = local.common_tags
+  common_tags           = var.common_tags
 
   instance_count  = var.instance_count
   instance_type   = var.instance_type
@@ -122,7 +86,22 @@ module "compute" {
   db_username = var.db_username
   db_password = local.db_password_final
 
-  min_size         = var.environment == "prod" ? 2 : 1
-  max_size         = var.environment == "prod" ? 6 : 3
-  desired_capacity = var.instance_count
+  min_size         = var.min_size
+  max_size         = var.max_size
+  desired_capacity = var.desired_capacity
+}
+
+module "backup" {
+  source = "../backup"
+
+  environment = var.environment
+  kms_key_arn = module.security.kms_key_arn
+  common_tags = var.common_tags
+  region      = var.aws_region
+
+  backup_retention_days    = var.backup_retention_days
+  backup_schedule          = var.backup_schedule
+  enable_continuous_backup = var.enable_continuous_backup
+  cold_storage_after_days  = var.cold_storage_after_days
+  delete_after_days        = var.delete_after_days
 }

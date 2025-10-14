@@ -1,3 +1,23 @@
+# modules/lamp-stack/outputs.tf - Outputs for root module
+output "web_url" {
+  description = "Web application URL"
+  value       = "http://${module.compute.alb_dns_name}"
+}
+
+output "environment_summary" {
+  description = "Environment deployment summary"
+  value = {
+    environment    = var.environment
+    region         = var.aws_region
+    vpc_id         = module.networking.vpc_id
+    alb_dns        = module.compute.alb_dns_name
+    db_endpoint    = module.database.db_endpoint
+    s3_bucket      = module.storage.bucket_name
+    instance_count = var.instance_count
+    multi_az       = var.multi_az
+  }
+}
+
 # Backup Outputs
 output "backup_vault_arn" {
   description = "Backup vault ARN"

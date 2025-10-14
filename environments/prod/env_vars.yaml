@@ -1,0 +1,32 @@
+# env_vars.yaml - Production environment variables
+networking:
+  vpc_cidr: "10.1.0.0/16"
+  availability_zones: ["us-east-1a", "us-east-1b", "us-east-1c"]
+  enable_nat_gateway: true
+  single_nat_gateway: false
+  enable_vpn_endpoint: true
+
+database:
+  db_name: "lamp_prod"
+  db_instance_class: "db.r5.large"
+  multi_az: true
+  backup_retention_period: 35
+  deletion_protection: true
+
+compute:
+  instance_count: 3
+  instance_type: "m5.large"
+  min_size: 2
+  max_size: 6
+  desired_capacity: 3
+  enable_https: true
+
+backup:
+  backup_retention_days: 35
+  enable_continuous_backup: true
+  cold_storage_after_days: 90
+  delete_after_days: 365
+
+security:
+  allowed_ssh_cidr_blocks: ["192.168.1.0/24"]
+  enable_key_rotation: true
