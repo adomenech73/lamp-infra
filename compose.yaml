@@ -4,14 +4,16 @@ services:
   localstack:
     image: localstack/localstack:latest
     environment:
-      - SERVICES=s3,dynamodb,kms,ec2,rds,elbv2,iam,cloudformation,cloudwatch
+      - SERVICES=s3,dynamodb,kms,ec2,rds,elbv2,iam,cloudformation,cloudwatch,backup,secretsmanager,ssm
       - DEFAULT_REGION=us-east-1
       - DEBUG=1
       - DATA_DIR=/tmp/localstack/data
       - PERSISTENCE=1
+      - LS_LOG=info
+      - EAGER_SERVICE_LOADING=1
     ports:
       - "4566:4566"
-      - "4571:4571"
+      - "4510-4559:4510-4559" # Extended service ports
       - "8055:8080" # LocalStack Web UI
     volumes:
       - "./.localstack:/tmp/localstack"
@@ -19,22 +21,60 @@ services:
     networks:
       - localstack
 
-  terragrunt-helper:
+  terragrunt-test:
     image: alpine/terragrunt:latest
+    container_name: terragrunt-test
     volumes:
       - "./:/workspace"
     working_dir: /workspace
     environment:
       - TF_VAR_use_localstack=true
+      - TF_VAR_environment=test
       - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
       - AWS_DEFAULT_REGION=us-east-1
+      - TF_VAR_db_password=test-password-123
+      - TF_VAR_key_name=test-key
     depends_on:
       - localstack
     networks:
       - localstack
     stdin_open: true
     tty: true
+    command:
+      [
+        "sh",
+        "-c",
+        "cd environments/test && terragrunt run-all init && terragrunt run-all plan",
+      ]
+
+  terragrunt-prod:
+    image: alpine/terragrunt:latest
+    container_name: terragrunt-prod
+    volumes:
+      - "./:/workspace"
+    working_dir: /workspace
+    environment:
+      - TF_VAR_use_localstack=true
+      - TF_VAR_environment=prod
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-east-1
+      - TF_VAR_db_password=prod-password-123
+      - TF_VAR_key_name=prod-key
+      - TF_VAR_certificate_arn=arn:aws:acm:us-east-1:000000000000:certificate/test-cert
+    depends_on:
+      - localstack
+    networks:
+      - localstack
+    stdin_open: true
+    tty: true
+    command:
+      [
+        "sh",
+        "-c",
+        "cd environments/prod && terragrunt run-all init && terragrunt run-all plan",
+      ]
 
 networks:
   localstack:

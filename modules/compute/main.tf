@@ -1,3 +1,30 @@
+# modules/compute/main.tf - Root module combining all components
+
+data "aws_ami" "amazon_linux_2" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+}
+
+locals {
+  user_data_vars = {
+    db_endpoint = var.db_endpoint
+    db_name     = var.db_name
+    db_username = var.db_username
+    db_password = var.db_password
+    php_version = var.php_version
+  }
+}
+
 # ALB using ELB module
 module "alb" {
   source  = "terraform-aws-modules/alb/aws"
@@ -60,16 +87,6 @@ module "alb" {
   }
 
   tags = var.common_tags
-}
-
-locals {
-  user_data_vars = {
-    db_endpoint = var.db_endpoint
-    db_name     = var.db_name
-    db_username = var.db_username
-    db_password = var.db_password
-    php_version = var.php_version
-  }
 }
 
 # Auto Scaling Group using ASG module - FIXED SYNTAX

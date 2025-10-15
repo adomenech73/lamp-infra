@@ -1,32 +1,32 @@
-# env_vars.yaml - Production environment variables
+# env_vars.yaml - Production environment variables for LocalStack
 networking:
   vpc_cidr: "10.1.0.0/16"
-  availability_zones: ["us-east-1a", "us-east-1b", "us-east-1c"]
+  availability_zones: ["us-east-1a", "us-east-1b"]
   enable_nat_gateway: true
-  single_nat_gateway: false
-  enable_vpn_endpoint: true
+  single_nat_gateway: true # Single for LocalStack testing
+  enable_vpn_endpoint: false # Disable for LocalStack
 
 database:
   db_name: "lamp_prod"
-  db_instance_class: "db.r5.large"
-  multi_az: true
-  backup_retention_period: 35
-  deletion_protection: true
+  db_instance_class: "db.t3.medium"
+  multi_az: false # Disable for LocalStack
+  backup_retention_period: 1
+  deletion_protection: false # Disable for easier cleanup
 
 compute:
-  instance_count: 3
-  instance_type: "m5.large"
-  min_size: 2
-  max_size: 6
-  desired_capacity: 3
-  enable_https: true
+  instance_count: 1 # Smaller for LocalStack
+  instance_type: "t3.micro" # Smaller for LocalStack
+  min_size: 1
+  max_size: 2
+  desired_capacity: 1
+  enable_https: false # Disable for LocalStack (no ACM)
 
 backup:
-  backup_retention_days: 35
-  enable_continuous_backup: true
-  cold_storage_after_days: 90
-  delete_after_days: 365
+  backup_retention_days: 1
+  enable_continuous_backup: false
+  cold_storage_after_days: 7
+  delete_after_days: 7
 
 security:
-  allowed_ssh_cidr_blocks: ["192.168.1.0/24"]
+  allowed_ssh_cidr_blocks: ["10.1.0.0/16"]
   enable_key_rotation: true

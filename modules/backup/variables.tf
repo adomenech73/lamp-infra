@@ -3,6 +3,12 @@ variable "environment" {
   type        = string
 }
 
+variable "use_localstack" {
+  description = "Whether to use LocalStack for local development"
+  type        = bool
+  default     = false
+}
+
 variable "kms_key_arn" {
   description = "KMS key ARN for encryption"
   type        = string

@@ -1,7 +1,7 @@
-# env_vars.yaml - Test environment variables
+# env_vars.yaml - Test environment variables for LocalStack
 networking:
   vpc_cidr: "10.2.0.0/16"
-  availability_zones: ["us-west-2a", "us-west-2b"]
+  availability_zones: ["us-east-1a", "us-east-1b"]
   enable_nat_gateway: true
   single_nat_gateway: true
   enable_vpn_endpoint: false
@@ -10,22 +10,22 @@ database:
   db_name: "lamp_test"
   db_instance_class: "db.t3.medium"
   multi_az: false
-  backup_retention_period: 7
+  backup_retention_period: 1
   deletion_protection: false
 
 compute:
   instance_count: 2
-  instance_type: "t3.medium"
+  instance_type: "t3.micro" # Smaller for LocalStack
   min_size: 1
-  max_size: 3
-  desired_capacity: 2
+  max_size: 2
+  desired_capacity: 1
   enable_https: false
 
 backup:
-  backup_retention_days: 7
+  backup_retention_days: 1
   enable_continuous_backup: false
-  cold_storage_after_days: 30
-  delete_after_days: 30
+  cold_storage_after_days: 7
+  delete_after_days: 7
 
 security:
   allowed_ssh_cidr_blocks: ["10.2.0.0/16"]

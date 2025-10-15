@@ -3,6 +3,12 @@ variable "environment" {
   type        = string
 }
 
+variable "use_localstack" {
+  description = "Whether to use LocalStack for local development"
+  type        = bool
+  default     = false
+}
+
 variable "vpc_cidr" {
   description = "VPC CIDR block"
   type        = string

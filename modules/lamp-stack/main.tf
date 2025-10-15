@@ -11,6 +11,8 @@ locals {
   db_password_final = var.db_password != "" ? var.db_password : random_password.db_password[0].result
 }
 
+# In modules/lamp-stack/main.tf - Update module calls to pass use_localstack
+
 module "networking" {
   source = "../networking"
 
@@ -21,6 +23,7 @@ module "networking" {
   single_nat_gateway  = var.single_nat_gateway
   enable_vpn_endpoint = var.enable_vpn_endpoint
   common_tags         = var.common_tags
+  use_localstack      = var.use_localstack # Add this line
 }
 
 module "security" {
@@ -32,6 +35,7 @@ module "security" {
   enable_https            = var.enable_https
   allowed_ssh_cidr_blocks = var.allowed_ssh_cidr_blocks
   enable_key_rotation     = var.enable_key_rotation
+  use_localstack          = var.use_localstack # Add this line
 }
 
 module "database" {
@@ -43,6 +47,7 @@ module "database" {
   db_security_group_id = module.security.db_security_group_id
   kms_key_id           = module.security.kms_key_id
   common_tags          = var.common_tags
+  use_localstack       = var.use_localstack # Add this line
 
   db_name                 = var.db_name
   db_username             = var.db_username
@@ -61,6 +66,7 @@ module "storage" {
   kms_key_id        = module.security.kms_key_id
   common_tags       = var.common_tags
   enable_versioning = var.enable_s3_versioning
+  use_localstack    = var.use_localstack # Add this line
 }
 
 module "compute" {
@@ -73,6 +79,7 @@ module "compute" {
   web_security_group_id = module.security.web_security_group_id
   alb_security_group_id = module.security.alb_security_group_id
   common_tags           = var.common_tags
+  use_localstack        = var.use_localstack # Add this line
 
   instance_count  = var.instance_count
   instance_type   = var.instance_type
@@ -94,10 +101,11 @@ module "compute" {
 module "backup" {
   source = "../backup"
 
-  environment = var.environment
-  kms_key_arn = module.security.kms_key_arn
-  common_tags = var.common_tags
-  region      = var.aws_region
+  environment    = var.environment
+  kms_key_arn    = module.security.kms_key_arn
+  common_tags    = var.common_tags
+  region         = var.aws_region
+  use_localstack = var.use_localstack # Add this line
 
   backup_retention_days    = var.backup_retention_days
   backup_schedule          = var.backup_schedule
