@@ -1,4 +1,4 @@
-# terragrunt.hcl - Root configuration
+# root.hcl - Root configuration
 locals {
   # Extract common variables from environment
   account_id = get_env("AWS_ACCOUNT_ID", "123456789012")
@@ -31,7 +31,7 @@ remote_state {
   }
 }
 
-# Generate common provider configuration
+# Generate common provider configuration WITHOUT variable declarations
 generate "provider" {
   path      = "provider.tf"
   if_exists = "overwrite_terragrunt"
@@ -78,4 +78,8 @@ inputs = {
   aws_region      = local.aws_region
   use_localstack  = local.use_localstack
   account_id      = local.account_id
+  common_tags     = {
+    ManagedBy   = "terragrunt"
+    Repository  = "github.com/your-org/lamp-infrastructure"
+  }
 }

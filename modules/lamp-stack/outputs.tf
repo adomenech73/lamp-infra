@@ -4,20 +4,6 @@ output "web_url" {
   value       = "http://${module.compute.alb_dns_name}"
 }
 
-output "environment_summary" {
-  description = "Environment deployment summary"
-  value = {
-    environment    = var.environment
-    region         = var.aws_region
-    vpc_id         = module.networking.vpc_id
-    alb_dns        = module.compute.alb_dns_name
-    db_endpoint    = module.database.db_endpoint
-    s3_bucket      = module.storage.bucket_name
-    instance_count = var.instance_count
-    multi_az       = var.multi_az
-  }
-}
-
 # Backup Outputs
 output "backup_vault_arn" {
   description = "Backup vault ARN"
@@ -220,12 +206,6 @@ output "s3_bucket_id" {
 output "versioning_status" {
   description = "S3 bucket versioning status"
   value       = module.storage.versioning_status
-}
-
-# Combined Outputs
-output "web_url" {
-  description = "Web application URL"
-  value       = "http://${module.compute.alb_dns_name}"
 }
 
 output "database_connection_string" {
