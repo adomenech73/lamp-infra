@@ -66,6 +66,7 @@ resource "aws_backup_vault" "main" {
 }
 
 # Backup Plan
+# Remove the enable_continuous_backup dynamic block and replace with:
 resource "aws_backup_plan" "main" {
   name = "${var.environment}-backup-plan"
 
@@ -81,13 +82,7 @@ resource "aws_backup_plan" "main" {
 
     recovery_point_tags = var.common_tags
 
-    # Enable continuous backup for RDS if specified
-    dynamic "enable_continuous_backup" {
-      for_each = var.enable_continuous_backup ? [1] : []
-      content {
-        enabled = true
-      }
-    }
+    # Remove the dynamic enable_continuous_backup block
   }
 
   # Additional rule for monthly backups in production

@@ -1,3 +1,9 @@
+variable "aws_region" {
+  description = "AWS region"
+  type        = string
+  default     = "us-east-1"
+}
+
 variable "environment" {
   description = "Environment name"
   type        = string
@@ -53,20 +59,15 @@ variable "certificate_arn" {
   default     = ""
 }
 
-variable "http_ingress_cidr_blocks" {
-  description = "CIDR blocks allowed for HTTP access to ALB"
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
-}
-
-variable "https_ingress_cidr_blocks" {
-  description = "CIDR blocks allowed for HTTPS access to ALB"
+# Add these required variables for the security group module
+variable "ingress_cidr_blocks" {
+  description = "List of IPv4 CIDR ranges to use on all ingress rules"
   type        = list(string)
   default     = ["0.0.0.0/0"]
 }
 
 variable "egress_cidr_blocks" {
-  description = "CIDR blocks allowed for outbound traffic"
+  description = "List of IPv4 CIDR ranges to use on all egress rules"
   type        = list(string)
   default     = ["0.0.0.0/0"]
 }

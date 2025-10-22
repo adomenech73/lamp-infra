@@ -1,0 +1,33 @@
+# env_vars.yaml - LocalStack environment variables (limited services)
+networking:
+  vpc_cidr: "10.3.0.0/16"
+  availability_zones: ["us-east-1a", "us-east-1b"]
+  enable_nat_gateway: false
+  single_nat_gateway: false
+  enable_vpn_endpoint: false
+
+database:
+  db_name: "lamp_local"
+  db_instance_class: "db.t3.micro"
+  multi_az: false
+  backup_retention_period: 0 # Disable backup for LocalStack
+  deletion_protection: false
+
+compute:
+  instance_count: 1
+  instance_type: "t3.micro"
+  min_size: 1
+  max_size: 1
+  desired_capacity: 1
+  enable_https: false
+
+# Disable backup for LocalStack since the service isn't available
+# backup:
+#   backup_retention_days: 1
+#   enable_continuous_backup: false
+#   cold_storage_after_days: 7
+#   delete_after_days: 7
+
+security:
+  allowed_ssh_cidr_blocks: ["10.3.0.0/16"]
+  enable_key_rotation: false

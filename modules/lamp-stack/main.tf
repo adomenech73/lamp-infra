@@ -79,7 +79,7 @@ module "compute" {
   web_security_group_id = module.security.web_security_group_id
   alb_security_group_id = module.security.alb_security_group_id
   common_tags           = var.common_tags
-  use_localstack        = var.use_localstack # Add this line
+  use_localstack        = var.use_localstack
 
   instance_count  = var.instance_count
   instance_type   = var.instance_type
@@ -88,7 +88,7 @@ module "compute" {
   enable_https    = var.enable_https
   certificate_arn = var.certificate_arn
 
-  db_endpoint = module.database.db_endpoint
+  db_endpoint = try(module.database.db_endpoint, "")
   db_name     = var.db_name
   db_username = var.db_username
   db_password = local.db_password_final
@@ -105,7 +105,7 @@ module "backup" {
   kms_key_arn    = module.security.kms_key_arn
   common_tags    = var.common_tags
   region         = var.aws_region
-  use_localstack = var.use_localstack # Add this line
+  use_localstack = var.use_localstack
 
   backup_retention_days    = var.backup_retention_days
   backup_schedule          = var.backup_schedule

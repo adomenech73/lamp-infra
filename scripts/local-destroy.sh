@@ -1,23 +1,17 @@
 #!/bin/bash
-# Destroy LocalStack deployments
+# Destroy local environment
 
 set -e
 
-echo "🧹 Destroying LocalStack deployments..."
+echo "🧹 Destroying Local Environment..."
 
-# Destroy prod environment
-echo "🗑️  Destroying PROD environment..."
-cd environments/prod
-terragrunt run-all destroy --auto-approve
+export TF_VAR_environment=local
+export AWS_ACCESS_KEY_ID=test
+export AWS_SECRET_ACCESS_KEY=test
+export AWS_DEFAULT_REGION=us-east-1
 
-# Destroy test environment
-echo "🗑️  Destroying TEST environment..."
-cd ../test
-terragrunt run-all destroy --auto-approve
+cd environments/local
 
-# Stop LocalStack
-echo "🛑 Stopping LocalStack..."
-cd ../..
-docker-compose down
+terragrunt run-all destroy --terragrunt-non-interactive
 
-echo "✅ All LocalStack resources destroyed!"
+echo "✅ Local environment destroyed!"

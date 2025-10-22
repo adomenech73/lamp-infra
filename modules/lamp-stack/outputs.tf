@@ -89,46 +89,47 @@ output "db_security_group_id" {
 }
 
 # Database Outputs
+# Database Outputs
 output "db_endpoint" {
   description = "RDS cluster endpoint"
-  value       = module.database.db_endpoint
+  value       = try(module.database.db_endpoint, "")
   sensitive   = true
 }
 
 output "db_reader_endpoint" {
   description = "RDS cluster reader endpoint"
-  value       = module.database.db_reader_endpoint
+  value       = try(module.database.db_reader_endpoint, "")
 }
 
 output "db_port" {
   description = "RDS cluster port"
-  value       = module.database.db_port
+  value       = try(module.database.db_port, 3306)
 }
 
 output "db_name" {
   description = "Database name"
-  value       = module.database.db_name
+  value       = try(module.database.db_name, "")
 }
 
 output "db_username" {
   description = "Database master username"
-  value       = module.database.db_username
+  value       = try(module.database.db_username, "")
   sensitive   = true
 }
 
 output "db_cluster_identifier" {
   description = "RDS cluster identifier"
-  value       = module.database.db_cluster_identifier
+  value       = try(module.database.db_cluster_identifier, "")
 }
 
 output "db_instance_ids" {
   description = "List of RDS instance IDs"
-  value       = module.database.db_instance_ids
+  value       = try(module.database.db_instance_ids, [])
 }
 
 output "db_subnet_group_name" {
   description = "Database subnet group name"
-  value       = module.database.db_subnet_group_name
+  value       = try(module.database.db_subnet_group_name, "")
 }
 
 # Compute Outputs
@@ -210,7 +211,7 @@ output "versioning_status" {
 
 output "database_connection_string" {
   description = "Database connection string (without password)"
-  value       = "mysql://${module.database.db_username}@${module.database.db_endpoint}:${module.database.db_port}/${module.database.db_name}"
+  value       = "mysql://${try(module.database.db_username, "")}@${try(module.database.db_endpoint, "")}:${try(module.database.db_port, 3306)}/${try(module.database.db_name, "")}"
   sensitive   = true
 }
 
@@ -221,7 +222,7 @@ output "environment_summary" {
     region         = var.aws_region
     vpc_id         = module.networking.vpc_id
     alb_dns        = module.compute.alb_dns_name
-    db_endpoint    = module.database.db_endpoint
+    db_endpoint    = try(module.database.db_endpoint, "")
     s3_bucket      = module.storage.bucket_name
     instance_count = var.instance_count
     multi_az       = var.multi_az

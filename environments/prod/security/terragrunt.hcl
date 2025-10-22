@@ -54,5 +54,8 @@ inputs = merge(
     enable_key_rotation = local.env_vars.security.enable_key_rotation
     enable_https = local.env_vars.compute.enable_https
     certificate_arn = get_env("TF_VAR_certificate_arn", "")
+    # Add the missing variables
+    ingress_cidr_blocks = ["0.0.0.0/0"]
+    egress_cidr_blocks = ["0.0.0.0/0"]
   }
 )

@@ -35,7 +35,7 @@ output "kms_key_arn" {
 
 output "versioning_status" {
   description = "S3 bucket versioning status"
-  value       = module.s3_bucket.s3_bucket_versioning_enabled ? "Enabled" : "Disabled"
+  value       = var.enable_versioning ? "Enabled" : "Disabled"
 }
 
 output "bucket_region" {

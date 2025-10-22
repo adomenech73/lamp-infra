@@ -48,5 +48,9 @@ inputs = merge(
     allowed_ssh_cidr_blocks = ["10.2.0.0/16"]
     enable_key_rotation = true
     enable_https = false
+
+    # Add the missing variables
+    ingress_cidr_blocks = ["0.0.0.0/0"]
+    egress_cidr_blocks = ["0.0.0.0/0"]
   }
 )

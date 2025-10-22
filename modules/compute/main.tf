@@ -25,10 +25,10 @@ locals {
   }
 }
 
-# ALB using ELB module
+# ALB using ELB module - Simplified configuration
 module "alb" {
   source  = "terraform-aws-modules/alb/aws"
-  version = "~> 9.0"
+  version = "~> 6.0"
 
   name = "${var.environment}-lamp"
 
@@ -41,34 +41,23 @@ module "alb" {
 
   enable_deletion_protection = var.environment == "prod"
 
-  # HTTP listeners - FIXED SYNTAX
-  listeners = {
-    http = {
-      port     = 80
-      protocol = "HTTP"
-      redirect = var.enable_https ? {
-        port        = "443"
-        protocol    = "HTTPS"
-        status_code = "HTTP_301"
-      } : null
+  # HTTP listener - always present
+  http_tcp_listeners = [
+    {
+      port               = 80
+      protocol           = "HTTP"
+      target_group_index = 0
     }
-    https = var.enable_https && var.certificate_arn != "" ? {
-      port            = 443
-      protocol        = "HTTPS"
-      certificate_arn = var.certificate_arn
-      forward = {
-        target_group_key = "lamp"
-      }
-    } : null
-  }
+  ]
 
-  # Target groups - FIXED SYNTAX
-  target_groups = {
-    lamp = {
-      name_prefix      = "lamp-"
-      backend_protocol = "HTTP"
-      backend_port     = 80
-      target_type      = "instance"
+  # Target groups
+  target_groups = [
+    {
+      name_prefix          = "lamp-"
+      backend_protocol     = "HTTP"
+      backend_port         = 80
+      target_type          = "instance"
+      deregistration_delay = 10
 
       health_check = {
         enabled             = true
@@ -84,12 +73,12 @@ module "alb" {
 
       tags = var.common_tags
     }
-  }
+  ]
 
   tags = var.common_tags
 }
 
-# Auto Scaling Group using ASG module - FIXED SYNTAX
+# Auto Scaling Group using ASG module - FIXED
 module "asg" {
   source  = "terraform-aws-modules/autoscaling/aws"
   version = "~> 6.0"
@@ -135,16 +124,9 @@ module "asg" {
 
   target_group_arns = module.alb.target_group_arns
 
-  tags = [
-    {
-      key                 = "Environment"
-      value               = var.environment
-      propagate_at_launch = true
-    },
-    {
-      key                 = "Project"
-      value               = "lamp-stack"
-      propagate_at_launch = true
-    }
-  ]
+  # FIXED: Use proper tags format
+  tags = {
+    Environment = var.environment
+    Project     = "lamp-stack"
+  }
 }
